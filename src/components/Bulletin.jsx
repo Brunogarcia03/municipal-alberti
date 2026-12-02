@@ -220,7 +220,7 @@ const Bulletin = () => {
           </Link>
           <Link
             target="_blank"
-            href={"https://soberania-energetica.vercel.app/"}
+            href={"https://soberania-energenica.vercel.app/"}
             className="relative bg-white rounded-md md:col-span-2 lg:h-[300px] p-6 flex flex-col justify-between shadow-sm shadow-blue group overflow-hidden"
           >
             <svg
