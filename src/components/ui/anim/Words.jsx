@@ -6,7 +6,7 @@ import { cloneElement, useRef } from "react";
 const Words = ({ yPercent = 150, delay = 0, children }) => {
   const wordsRef = useRef(null);
 
-  wordsAnimation(wordsRef, yPercent, delay);
+  wordsAnimation(wordsRef, yPercent, 0, delay);
 
   return cloneElement(children, { ref: wordsRef });
 };
