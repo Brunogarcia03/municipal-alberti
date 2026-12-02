@@ -2,6 +2,7 @@ import { getOneNews } from "@/utils/api/global.api";
 import NewsContentRenderer from "@/providers/NewsContentRenderer";
 import { formatDate } from "@/utils/tools";
 import Image from "next/image";
+import { notFound } from "next/navigation";
 import Footer from "@/components/resources/Footer";
 import LastNews from "@/components/resources/LastNews";
 
@@ -13,6 +14,8 @@ export async function generateMetadata({ params }) {
 
   const news = await getOneNews(slug);
   const n = news[0];
+
+  if (!n) return { title: "Noticia no encontrada | Municipalidad de Alberti" };
 
   return {
     title: `${n.titulo} | Municipalidad de Alberti`,
@@ -43,6 +46,8 @@ export default async function Page({ params }) {
 
   const news = await getOneNews(slug);
 
+  if (!news[0]) notFound();
+
   const fecha = formatDate(news[0].createdAt);
 
   return (
@@ -58,6 +63,7 @@ export default async function Page({ params }) {
               {news[0].titulo}
             </h1>
           </Words>
+          {news[0].imagen?.url && (
           <picture className="w-full object-contain">
             <div className="w-full rounded-md mt-3">
               <Image
@@ -69,12 +75,13 @@ export default async function Page({ params }) {
               />
             </div>
           </picture>
+          )}
         </div>
 
         <div className="w-full px-2 h-[1px] bg-gray rounded-md my-[1rem]" />
 
         <div className="prose prose-p:prose-lg prose-h2:prose-xl prose-h1:prose-2xl max-w-5xl mx-auto my-5">
-          <NewsContentRenderer content={news[0].contenido} />
+          <NewsContentRenderer content={news[0].contenido ?? []} />
         </div>
       </section>
 

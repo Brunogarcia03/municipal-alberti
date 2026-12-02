@@ -5,8 +5,10 @@ import Words from "@/components/ui/anim/Words";
 import Lines from "@/components/ui/anim/Lines";
 
 const page = async () => {
-  const categories = await getAllCategories();
-  const news = await getAllNews();
+  const [categories, news] = await Promise.all([
+    getAllCategories(),
+    getAllNews(),
+  ]);
 
   return (
     <main className="flex flex-col items-center justify-center w-full h-full overflow-hidden bg-white text-black white-container -mt-10">
@@ -30,7 +32,11 @@ const page = async () => {
       </section>
 
       <section className="relative w-[95vw] md:w-[90vw] max-w-full md:max-w-[1560px] mt-[3.5rem] md:mt-[7.5rem] mx-auto">
-        <FilterProvider categories={categories} news={news} />
+        <FilterProvider
+          categories={categories}
+          news={news.data}
+          initialPageCount={news.pagination?.pageCount ?? 1}
+        />
       </section>
       <Footer dark />
     </main>

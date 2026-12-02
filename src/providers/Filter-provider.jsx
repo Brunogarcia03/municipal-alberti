@@ -1,23 +1,27 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import CategoriesButtons from "@/components/ui/CategoriesButtons";
 import Article from "@/components/ui/Article";
 import Button from "@/components/ui/Button";
 import { getAllNews, getAllNewsByCategory } from "@/utils/api/global.api";
 
-const FilterProvider = ({ news = [], categories = [] }) => {
+const FilterProvider = ({
+  news = [],
+  categories = [],
+  initialPageCount = 1,
+}) => {
   const [selected, setSelected] = useState(0);
   const [indexPag, setIndexPag] = useState(1);
   const [newsPag, setNewsPag] = useState(news);
-  const [pageCount, setPageCount] = useState(1);
+  const [pageCount, setPageCount] = useState(initialPageCount);
+  // La página 1 de "Todos" ya viene del servidor: no se vuelve a pedir al montar.
+  const skipInitialFetch = useRef(true);
   const [loading, setLoading] = useState(false);
 
   useEffect(() => {
     if (typeof window !== "undefined") {
       const hash = window.location.hash.replace("#", "");
-
-      console.log(hash);
 
       if (hash) {
         const categoria = categories.find((c) => c.slug === hash);
@@ -29,24 +33,33 @@ const FilterProvider = ({ news = [], categories = [] }) => {
   }, [categories]);
 
   useEffect(() => {
+    if (skipInitialFetch.current) {
+      skipInitialFetch.current = false;
+      if (selected === 0 && indexPag === 1) return;
+    }
+
+    // Si el usuario cambia de página/categoría antes de que llegue la
+    // respuesta anterior, se descarta la vieja (evita pisar datos).
+    let ignore = false;
+
     const fetchPaginatedNews = async () => {
       setLoading(true);
-      if (selected === 0) {
-        const { data, pagination } = await getAllNews(indexPag);
-        setNewsPag(data);
-        setPageCount(pagination.pageCount);
-      } else {
-        const { data, pagination } = await getAllNewsByCategory(
-          indexPag,
-          selected,
-        );
-        setNewsPag(data);
-        setPageCount(pagination.pageCount);
-      }
+      const { data, pagination } =
+        selected === 0
+          ? await getAllNews(indexPag)
+          : await getAllNewsByCategory(indexPag, selected);
+
+      if (ignore) return;
+      setNewsPag(data);
+      setPageCount(pagination.pageCount);
       setLoading(false);
     };
 
     fetchPaginatedNews();
+
+    return () => {
+      ignore = true;
+    };
   }, [indexPag, selected]);
 
   const handlePrevious = () => {
@@ -73,7 +86,7 @@ const FilterProvider = ({ news = [], categories = [] }) => {
       ) : (
         <div className="pt-[1.5em] px-[.3rem] sm:px-[5em] md:px-[1.75rem] grid grid-cols-1 auto-cols-fr">
           {newsPag.length > 0 ? (
-            newsPag.map((n, index) => <Article key={index} news={n} />)
+            newsPag.map((n) => <Article key={n.documentId ?? n.id} news={n} />)
           ) : (
             <p className="text-center py-10 text-gray text-lg">
               No hay noticias en esta categoría.
