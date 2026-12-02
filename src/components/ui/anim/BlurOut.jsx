@@ -6,22 +6,28 @@ const BlurOut = ({ yPercent = 20, delay = 0.5, children }) => {
   const ref = useRef(null);
 
   useEffect(() => {
-    if (!ref.current) return;
+    const element = ref.current;
+    if (!element) return;
 
-    let ctx;
+    let ctx = null;
+    let cancelled = false;
 
     (async () => {
       const { articleAnimation } = await import("@/utils/constants/animations");
-
-      ctx = articleAnimation("blur-out", yPercent, delay, ref);
+      // Si el componente se desmontó mientras cargaba el módulo, no animar.
+      if (cancelled) return;
+      ctx = articleAnimation(element, yPercent, delay);
     })();
 
-    return () => ctx?.revert?.();
+    return () => {
+      cancelled = true;
+      ctx?.revert();
+    };
   }, [yPercent, delay]);
 
   return cloneElement(children, {
     ref,
-    className: `${children.props.className ?? ""} blur-out overflow-hidden`,
+    className: `${children.props.className ?? ""} overflow-hidden`,
   });
 };
 

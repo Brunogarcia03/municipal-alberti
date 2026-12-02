@@ -37,7 +37,7 @@ const LastNews = async ({ currentSlug }) => {
 
         <div className="flex flex-col md:flex-row justify-center md:justify-end gap-8 md:gap-4">
           {data.map((item, i) => (
-            <BlurOut key={item.slug}>
+            <BlurOut key={item.slug} delay={0.5 + i * 0.1}>
               <Link
                 href={`/prensa/${item.slug}`}
                 className={twMerge(

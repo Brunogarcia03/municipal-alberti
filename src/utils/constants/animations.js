@@ -58,31 +58,34 @@ function linesAnimation(ref, yPercent = 200, opacity = 0, delay = 0) {
   );
 }
 
-function articleAnimation(selectorOrElement, yPercent = 20, delay = 0.5) {
-  const target =
-    typeof selectorOrElement === "string"
-      ? document.querySelectorAll(`.${selectorOrElement}`)
-      : selectorOrElement;
+// Anima UN elemento (antes recibía un selector de clase y animaba todos los
+// .blur-out de la página desde cada instancia: N instancias = N² tweens).
+// Devuelve el gsap.context para poder revertirlo (tween + ScrollTrigger).
+function articleAnimation(element, yPercent = 20, delay = 0.5) {
+  if (!element) return null;
 
-  if (!target) return;
-
-  gsap.fromTo(
-    target,
-    { filter: "blur(12px)", opacity: 0.5, yPercent },
-    {
-      filter: "blur(0px)",
-      opacity: 1,
-      yPercent: 0,
-      duration: 0.8,
-      stagger: 0.1,
-      delay,
-      scrollTrigger: {
-        trigger: target,
-        start: "top 80%",
+  return gsap.context(() => {
+    gsap.fromTo(
+      element,
+      { filter: "blur(12px)", opacity: 0.5, yPercent },
+      {
+        filter: "blur(0px)",
+        opacity: 1,
+        yPercent: 0,
+        duration: 0.8,
+        delay,
+        scrollTrigger: {
+          trigger: element,
+          start: "top 80%",
+          once: true,
+        },
+        ease: "power2.out",
+        // Al terminar se quita el filter: un blur(0px) residual sigue
+        // forzando una capa de composición por cada tarjeta.
+        clearProps: "filter",
       },
-      ease: "power2.out",
-    },
-  );
+    );
+  });
 }
 
 export { osmoEase, wordsAnimation, linesAnimation, articleAnimation };
