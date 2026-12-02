@@ -81,15 +81,13 @@ const SliderDraggable = ({ title, icon, data, classNameCard = "" }) => {
               {d.titulo || d.nombre}
             </h6>
             {(d.archivo?.url || d.url_pdf) && (
-              <Link
-                className="w-full mt-auto"
+              <Button
                 href={d.archivo?.url || d.url_pdf}
                 target="_blank"
+                className="w-full mt-auto inline-flex items-center justify-center w-full uppercase border border-blue rounded-md px-5 py-2 bg-blue hover:text-blue hover:bg-transparent transition-colors duration-300"
               >
-                <Button className="inline-flex items-center justify-center w-full uppercase border border-blue rounded-md px-5 py-2 bg-blue hover:text-blue hover:bg-transparent transition-colors duration-300">
-                  Ver archivo
-                </Button>
-              </Link>
+                Ver archivo
+              </Button>
             )}
           </div>
         ))}

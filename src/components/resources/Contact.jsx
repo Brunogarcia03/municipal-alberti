@@ -201,7 +201,7 @@ const Contact = () => {
                         ? "bg-green-600 hover:bg-green-700"
                         : "bg-red-600 hover:bg-red-700"
                   } transition-colors duration-300`}
-                  type="summit"
+                  type="submit"
                   disabled={loading}
                 >
                   {loading

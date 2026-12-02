@@ -1,7 +1,6 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import Link from "next/link";
 import Button from "@/components/ui/Button";
 import { formatDate } from "@/utils/tools";
 import NewsContentRenderer from "@/providers/NewsContentRenderer";
@@ -94,15 +93,13 @@ export default function DocumentsGridPublications({
                 </div>
               </div>
               {(item.archivo?.url || item.url_pdf) && (
-                <Link
-                  className="w-full mt-4"
+                <Button
                   href={item.archivo?.url || item.url_pdf}
                   target="_blank"
+                  className="w-full mt-4 inline-flex items-center justify-center w-full uppercase border border-blue rounded-md px-5 py-2 bg-blue hover:text-blue hover:bg-transparent transition-colors duration-300"
                 >
-                  <Button className="inline-flex items-center justify-center w-full uppercase border border-blue rounded-md px-5 py-2 bg-blue hover:text-blue hover:bg-transparent transition-colors duration-300">
-                    Ver archivo
-                  </Button>
-                </Link>
+                  Ver archivo
+                </Button>
               )}
             </div>
           ))}

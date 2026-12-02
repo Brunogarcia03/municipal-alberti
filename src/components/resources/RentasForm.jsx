@@ -110,7 +110,7 @@ const RentasForm = () => {
               <div className="w-full md:w-[45%]">
                 <Button
                   className="flex items-center justify-center w-full py-4 md:py-6 px-10 bg-blue text-white rounded-md text-[1em] md:text-[1.7em] italic"
-                  type="summit"
+                  type="submit"
                 >
                   Enviar mensaje
                 </Button>

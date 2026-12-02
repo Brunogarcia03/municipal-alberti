@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import Link from "next/link";
 import Button from "@/components/ui/Button";
 import { formatDate } from "@/utils/tools";
 
@@ -116,15 +115,13 @@ export default function DocumentsGrid({
                   {item.titulo || item.nombre}
                 </h6>
                 {(item.archivo?.url || item.url_pdf) && (
-                  <Link
-                    className="w-full mt-auto"
+                  <Button
                     href={item.archivo?.url || item.url_pdf}
                     target="_blank"
+                    className="w-full mt-auto w-full uppercase border border-blue rounded-md px-5 py-2 bg-blue hover:text-blue hover:bg-transparent transition-colors"
                   >
-                    <Button className="w-full uppercase border border-blue rounded-md px-5 py-2 bg-blue hover:text-blue hover:bg-transparent transition-colors">
-                      Ver archivo
-                    </Button>
-                  </Link>
+                    Ver archivo
+                  </Button>
                 )}
               </div>
             ))}
