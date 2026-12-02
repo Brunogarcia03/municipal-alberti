@@ -8,7 +8,8 @@ import BlurOut from "../ui/anim/BlurOut";
 const LastNews = async ({ currentSlug }) => {
   const { data } = await getLastNews(currentSlug);
 
-  const filtered = data;
+  // Si Strapi falla o no hay noticias, no rompemos la página.
+  if (!data.length) return null;
 
   return (
     <div className="w-full">
@@ -35,7 +36,7 @@ const LastNews = async ({ currentSlug }) => {
         </Link>
 
         <div className="flex flex-col md:flex-row justify-center md:justify-end gap-8 md:gap-4">
-          {filtered.map((item, i) => (
+          {data.map((item, i) => (
             <BlurOut key={item.slug}>
               <Link
                 href={`/prensa/${item.slug}`}
@@ -45,6 +46,7 @@ const LastNews = async ({ currentSlug }) => {
                 )}
               >
                 <picture className="relative w-full rounded-md overflow-hidden mb-2">
+                  {item.imagen?.url ? (
                   <Image
                     src={item.imagen.url}
                     alt={`Imagen principal de la noticia ${item.titulo}`}
@@ -58,6 +60,9 @@ const LastNews = async ({ currentSlug }) => {
                     className="object-cover rounded-md aspect-[16/10]"
                     loading="lazy"
                   />
+                  ) : (
+                    <div className="w-full rounded-md aspect-[16/10] bg-gray/30" />
+                  )}
 
                   <div className="hidden absolute md:flex items-center justify-center gap-2 inset-0 w-full h-full bg-black/0 group-hover:bg-black/40 text-white backdrop-blur-none group-hover:backdrop-blur-[1px] z-10 transition-all duration-300 rounded-md">
                     <div className="flex items-center gap-2 opacity-0 group-hover:opacity-100 transition-opacity duration-500">

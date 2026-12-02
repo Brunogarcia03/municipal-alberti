@@ -20,6 +20,16 @@ const handleError = (error, message) => {
   }
 };
 
+// ✅ fetch nativo para el servidor: usa la Data Cache de Next (revalidate)
+// y no arrastra axios al bundle del cliente.
+const fetchStrapi = async (path, { revalidate = 60 } = {}) => {
+  const res = await fetch(`${baseURL}${path}`, { next: { revalidate } });
+  if (!res.ok) {
+    throw new Error(`Strapi respondió ${res.status} en ${path}`);
+  }
+  return res.json();
+};
+
 // ----------------- Noticias -----------------
 export const getAllNews = async (page = 1) => {
   try {
@@ -48,13 +58,13 @@ export const getLastNews = async (excludeSlug) => {
     query.append("filters[slug][$ne]", excludeSlug);
   }
 
-  const res = await fetch(`${baseURL}/noticias?${query.toString()}`, {
-    next: { revalidate: 60 },
-  });
-
-  const data = await res.json();
-
-  return { data: data.data };
+  try {
+    const data = await fetchStrapi(`/noticias?${query.toString()}`);
+    return { data: Array.isArray(data?.data) ? data.data : [] };
+  } catch (error) {
+    handleError(error, "Error al obtener últimas noticias");
+    return { data: [] };
+  }
 };
 
 export const getAllNewsByCategory = async (page = 1, categoryId) => {
@@ -97,13 +107,15 @@ export const getOneNews = async (slug) => {
   }
 
   try {
-    const res = await axiosClient.get(
-      `/noticias?populate=*&filters[slug][$eq]=${slug}`,
+    // fetch (no axios): Next deduplica la llamada entre generateMetadata y la página.
+    const data = await fetchStrapi(
+      `/noticias?populate=*&filters[slug][$eq]=${encodeURIComponent(slug)}`,
     );
-    return res.data.data;
+    return Array.isArray(data?.data) ? data.data : [];
   } catch (error) {
     handleError(error, `Error al obtener noticia con slug: ${slug}`);
-    return [];
+    // Se relanza: un backend caído debe dar 500, no un 404 ("no existe").
+    throw error;
   }
 };
 
@@ -120,49 +132,49 @@ export const getAllOfficials = async () => {
   }
 };
 
-// ----------------- Declaraciones juradas -----------------
-export const getAllDDJJ = async (page = 1, pageSize = 12) => {
+// ----------------- Documentos del boletín -----------------
+// Strapi pagina de a 25 por defecto: sin esto solo se veían los primeros 25
+// documentos y el buscador / filtro por año trabajaba sobre esos 25.
+//   { all: true } -> trae todas las páginas (para las páginas de cada sección)
+//   { limit: n }  -> solo los n más recientes (para los sliders de /boletin)
+const DOCS_PAGE_SIZE = 100; // maxLimit por defecto de Strapi
+
+const getDocuments = async (collection, { all = false, limit = 25 } = {}) => {
+  const url = (page, pageSize) =>
+    `/${collection}?populate=*&sort=fecha:desc&pagination[page]=${page}&pagination[pageSize]=${pageSize}`;
+
   try {
-    const res = await fetch(
-      `${baseURL}/declaraciones-juradas?populate=*&sort=fecha:desc`,
-      { next: { revalidate: 60 } },
+    if (!all) {
+      const res = await fetchStrapi(url(1, limit));
+      return { data: res?.data ?? [], meta: res?.meta ?? {} };
+    }
+
+    const first = await fetchStrapi(url(1, DOCS_PAGE_SIZE));
+    const pageCount = first?.meta?.pagination?.pageCount ?? 1;
+
+    const rest = await Promise.all(
+      Array.from({ length: pageCount - 1 }, (_, i) =>
+        fetchStrapi(url(i + 2, DOCS_PAGE_SIZE)),
+      ),
     );
 
-    return await res.json();
+    return {
+      data: [first, ...rest].flatMap((res) => res?.data ?? []),
+      meta: first?.meta ?? {},
+    };
   } catch (error) {
-    handleError(error, "Error al obtener DDJJ");
+    handleError(error, `Error al obtener ${collection}`);
     return { data: [], meta: { pagination: {} } };
   }
 };
 
-// ----------------- Ordenanzas -----------------
-export const getAllOrdinances = async (page = 1, pageSize = 12) => {
-  try {
-    const res = await fetch(
-      `${baseURL}/ordenanzas?populate=*&sort=fecha:desc`,
-      {
-        next: { revalidate: 60 },
-      },
-    );
-    return await res.json();
-  } catch (error) {
-    handleError(error, "Error al obtener ordenanzas");
-    return { data: [], meta: { pagination: {} } };
-  }
-};
+export const getAllDDJJ = (options) =>
+  getDocuments("declaraciones-juradas", options);
 
-// ----------------- Decretos -----------------
-export const getAllDecrees = async (page = 1, pageSize = 12) => {
-  try {
-    const res = await fetch(`${baseURL}/decretos?populate=*&sort=fecha:desc`, {
-      next: { revalidate: 60 },
-    });
-    return await res.json();
-  } catch (error) {
-    handleError(error, "Error al obtener decretos");
-    return { data: [], meta: { pagination: {} } };
-  }
-};
+export const getAllOrdinances = (options) =>
+  getDocuments("ordenanzas", options);
+
+export const getAllDecrees = (options) => getDocuments("decretos", options);
 
 // ----------------- Publicaciones -----------------
 export const getAllPublication = async (start = 0) => {
@@ -216,8 +228,8 @@ export const getAllTransparency = async () => {
 // ----------------- Imagenes Hero -----------------
 export const getAllHeroImage = async () => {
   try {
-    const res = await axiosClient.get("/imagenes-hero?populate=*");
-    return res.data.data;
+    const data = await fetchStrapi("/imagenes-hero?populate=*");
+    return Array.isArray(data?.data) ? data.data : [];
   } catch (error) {
     handleError(error, "Error al obtener imagenes de hero");
     return [];
@@ -227,8 +239,8 @@ export const getAllHeroImage = async () => {
 // ----------------- Redes sociales -----------------
 export const getRedes = async () => {
   try {
-    const res = await axiosClient.get("/red-social");
-    return res.data.data ?? null;
+    const data = await fetchStrapi("/red-social", { revalidate: 3600 });
+    return data?.data ?? null;
   } catch (error) {
     console.error(error, "Error al obtener redes sociales");
     return null;
@@ -238,8 +250,8 @@ export const getRedes = async () => {
 // ----------------- Publicidad -----------------
 export const getPublicidad = async () => {
   try {
-    const res = await axiosClient.get("/publicidad?populate=*");
-    return res.data.data ?? null;
+    const data = await fetchStrapi("/publicidad?populate=*");
+    return data?.data ?? null;
   } catch (error) {
     console.error(error, "Error al obtener publicidad");
     return null;

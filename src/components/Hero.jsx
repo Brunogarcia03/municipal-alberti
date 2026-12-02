@@ -8,13 +8,25 @@ import { useLenis } from "lenis/dist/lenis-react";
 
 import Image from "next/image";
 
-import { wordsAnimation } from "@/utils/constants/animations";
+const Hero = ({ imagesHero: rawImages = [] }) => {
+  // Ignora entradas sin imagen (evita crashear si Strapi trae una vacía).
+  const imagesHero = rawImages.filter((item) => item?.imagen?.url);
 
-const Hero = ({ imagesHero }) => {
   const [isOpen, setIsOpen] = useState(false);
   const videoRef = useRef(null);
-  const titleRef = useRef(null);
   const Lenis = useLenis();
+
+  // La imagen 0 se renderiza visible desde el servidor (es el LCP).
+  // El resto se monta recién cuando la primera terminó de cargar,
+  // para que no compitan por ancho de banda con ella.
+  const [restReady, setRestReady] = useState(imagesHero.length <= 1);
+
+  useEffect(() => {
+    if (restReady) return;
+    // Red de seguridad por si el onLoad no llega a dispararse.
+    const t = setTimeout(() => setRestReady(true), 4000);
+    return () => clearTimeout(t);
+  }, [restReady]);
 
   useEffect(() => {
     if (Lenis)
@@ -36,22 +48,31 @@ const Hero = ({ imagesHero }) => {
     }
   }, [isOpen]);
 
+  // Slideshow: solo arranca cuando todas las imágenes están montadas.
+  useGSAP(
+    () => {
+      if (!restReady || imagesHero.length < 2) return;
+
+      const tl = gsap.timeline({
+        repeat: -1,
+        repeatDelay: 1.2,
+        defaults: { duration: 1.5, ease: "power1.inOut" },
+      });
+
+      const heroIds = imagesHero.map((_, i) => `#hero-${i + 1}`);
+      tl.set(heroIds[0], { opacity: 1, scale: 1 });
+
+      heroIds.forEach((id, index) => {
+        const next = heroIds[(index + 1) % heroIds.length];
+        tl.to(id, { opacity: 0, scale: 1.05 }, "+=3.5");
+        tl.to(next, { opacity: 1, scale: 1, duration: 1.8 }, "<");
+      });
+    },
+    { dependencies: [restReady] },
+  );
+
+  // Botón de play que sigue al mouse.
   useGSAP(() => {
-    const tl = gsap.timeline({
-      repeat: -1,
-      repeatDelay: 1.2,
-      defaults: { duration: 1.5, ease: "power1.inOut" },
-    });
-
-    const heroIds = imagesHero.map((_, i) => `#hero-${i + 1}`);
-    tl.set(heroIds[0], { opacity: 1, scale: 1 });
-
-    heroIds.forEach((id, index) => {
-      const next = heroIds[(index + 1) % heroIds.length];
-      tl.to(id, { opacity: 0, scale: 1.05 }, "+=3.5");
-      tl.to(next, { opacity: 1, scale: 1, duration: 1.8 }, "<");
-    });
-
     const container = document.querySelector("#hero-container");
     const button = document.querySelector("#button-hero");
 
@@ -122,13 +143,12 @@ const Hero = ({ imagesHero }) => {
 
     return () => {
       window.removeEventListener("resize", updateBounds);
+      window.removeEventListener("scroll", updateBounds);
       container.removeEventListener("mouseenter", showButton);
       container.removeEventListener("mouseleave", hideButton);
       container.removeEventListener("mousemove", moveButton);
     };
   }, []);
-
-  wordsAnimation(titleRef, 300, 0.8);
 
   return (
     <>
@@ -137,7 +157,8 @@ const Hero = ({ imagesHero }) => {
         className="relative w-screen h-svh overflow-hidden"
       >
         <div className="div-image relative w-full h-full will-change-transform">
-          {imagesHero.map((item, index) => (
+          {imagesHero.map((item, index) =>
+            index === 0 || restReady ? (
             <Image
               key={index}
               id={`hero-${index + 1}`}
@@ -145,18 +166,23 @@ const Hero = ({ imagesHero }) => {
               alt={`Imagen ${index + 1} Principal`}
               fill
               priority={index === 0}
+              onLoad={index === 0 ? () => setRestReady(true) : undefined}
               sizes="
     (max-width: 640px) 100vw,
     (max-width: 1024px) 100vw,
     1400px
   "
-              className="absolute top-0 left-0 object-cover opacity-0"
+              className={twMerge(
+                "absolute top-0 left-0 object-cover",
+                index !== 0 && "opacity-0",
+              )}
               style={{
                 objectPosition: `${item.posicion_x}% ${item.posicion_y}%`,
                 willChange: "opacity, transform",
               }}
             />
-          ))}
+            ) : null,
+          )}
           <div className="absolute top-0 left-0 w-full h-svh bg-black/25 z-10" />
         </div>
 
@@ -184,7 +210,6 @@ const Hero = ({ imagesHero }) => {
 
         {/* <div className="absolute bottom-0 left-0 w-full h-auto text-white rounded-b-lg flex flex-col items-start py-[2em] px-[2em] lg:py-[4em] lg:px-[4em] z-30">
           <h1
-            ref={titleRef}
             className="text-[1.5em] sm:text-[2.3em] md:text-[2.9em] lg:text-[3.7em] font-bold italic leading-[1.2] pr-2 text-white overflow-hidden"
           >
             Es nuestro Alberti

@@ -2,21 +2,13 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import React, { useEffect, useState } from "react";
 import { twMerge } from "tailwind-merge";
 import Button from "../ui/Button";
 
-import { getRedes } from "@/utils/api/global.api";
+import { useRedes } from "@/providers/redes-provider";
 
 const Footer = ({ dark = false }) => {
-  const [redes, setRedes] = useState(null);
-
-  useEffect(() => {
-    setRedes(async () => {
-      const data = await getRedes();
-      return data;
-    });
-  }, []);
+  const redes = useRedes();
 
   return (
     <footer

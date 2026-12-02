@@ -1,6 +1,7 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useRef, useState } from "react";
+import { usePathname } from "next/navigation";
 import { useLenis } from "lenis/dist/lenis-react";
 import Image from "next/image";
 import Link from "next/link";
@@ -12,7 +13,7 @@ import { useWindowScroll } from "@reactuses/core";
 
 import { categories, socials } from "@/utils/constants/constants";
 import Button from "./ui/Button";
-import { getRedes } from "@/utils/api/global.api";
+import { useRedes } from "@/providers/redes-provider";
 
 import header_1 from "@/assets/header/raul-lozza-418.webp";
 import header_2 from "@/assets/header/raul-lozza-153.webp";
@@ -46,22 +47,32 @@ const NavList = [
 
 const Header = () => {
   const [isOpen, setIsOpen] = useState(null);
-  const [redes, setRedes] = useState(null);
   const [lastScrollY, setLastScrollY] = useState(0);
 
   const lenis = useLenis();
 
   const { y: scrollY } = useWindowScroll();
 
-  useEffect(() => {
-    const getDataRedes = async () => {
-      const data = await getRedes();
+  const redes = useRedes();
+  const pathname = usePathname();
 
-      setRedes(data);
-    };
+  // Triggers de las secciones claras (.white-container) de la página actual.
+  const lightTriggersRef = useRef([]);
+  const menuOpenRef = useRef(false);
 
-    getDataRedes();
-  }, []);
+  // Header oscuro si alguna sección clara está bajo el header y el menú está cerrado.
+  const syncHeaderTheme = () => {
+    const light =
+      !menuOpenRef.current &&
+      lightTriggersRef.current.some((trigger) => trigger.isActive);
+
+    document
+      .querySelector("#text-icon")
+      ?.classList.toggle("header--light", light);
+    document
+      .querySelectorAll(".menu-line")
+      .forEach((el) => el.classList.toggle("header--light", light));
+  };
 
   useGSAP(() => {
     if (isOpen === null) return;
@@ -76,11 +87,8 @@ const Header = () => {
         document.documentElement.style.overflow = "hidden";
         document.body.style.overflow = "hidden";
 
-        const textIcon = document.querySelector("#text-icon");
-        const menuLines = document.querySelectorAll(".menu-line");
-
-        textIcon?.classList.remove("header--light");
-        menuLines?.forEach((el) => el.classList.remove("header--light"));
+        menuOpenRef.current = true;
+        syncHeaderTheme();
       })
         .to("#menu-wrapper", {
           duration: 0.8,
@@ -136,44 +144,38 @@ const Header = () => {
           document.documentElement.style.overflow = "";
           document.body.style.overflow = "";
 
-          gsap.utils.toArray(".white-container").forEach((section) => {
-            ScrollTrigger.create({
-              trigger: section,
-              start: "top top",
-              end: "bottom top",
-              toggleClass: {
-                targets: ["#text-icon", ".menu-line"],
-                className: "header--light",
-              },
-            });
-          });
+          menuOpenRef.current = false;
+          syncHeaderTheme();
         });
     }
   }, [isOpen]);
 
-  useGSAP(() => {
-    if (typeof window === "undefined") return;
+  // El Header vive en el layout y no se remonta al navegar: los triggers se
+  // recrean en cada cambio de ruta. useGSAP mata solo los que creó acá
+  // (antes se hacía ScrollTrigger.getAll().kill(), que mataba los de todos).
+  useGSAP(
+    () => {
+      lightTriggersRef.current = gsap.utils
+        .toArray(".white-container")
+        .map((section) =>
+          ScrollTrigger.create({
+            trigger: section,
+            start: "top top",
+            end: "bottom top",
+            onToggle: syncHeaderTheme,
+          }),
+        );
 
-    const sections = gsap.utils.toArray(".white-container");
+      // Estado inicial (p. ej. si la página carga ya scrolleada).
+      const raf = requestAnimationFrame(syncHeaderTheme);
 
-    if (sections.length === 0) return;
-
-    sections.forEach((section) => {
-      ScrollTrigger.create({
-        trigger: section,
-        start: "top top",
-        end: "bottom top",
-        toggleClass: {
-          targets: ["#text-icon", ".menu-line"],
-          className: "header--light",
-        },
-      });
-    });
-
-    return () => {
-      ScrollTrigger.getAll().forEach((trigger) => trigger.kill());
-    };
-  }, []);
+      return () => {
+        cancelAnimationFrame(raf);
+        lightTriggersRef.current = [];
+      };
+    },
+    { dependencies: [pathname], revertOnUpdate: true },
+  );
 
   useGSAP(() => {
     if (scrollY < 88) {
