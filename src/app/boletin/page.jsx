@@ -11,9 +11,11 @@ import {
 } from "@/utils/api/global.api";
 
 const page = async ({ params }) => {
-  const ordinances = await getAllOrdinances();
-  const decrees = await getAllDecrees();
-  const ddjj = await getAllDDJJ();
+  const [ordinances, decrees, ddjj] = await Promise.all([
+    getAllOrdinances({ limit: 25 }),
+    getAllDecrees({ limit: 25 }),
+    getAllDDJJ({ limit: 25 }),
+  ]);
 
   return (
     <main className="flex flex-col items-center w-full h-full overflow-hidden bg-white text-black white-container -mt-10">

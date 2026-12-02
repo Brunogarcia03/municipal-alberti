@@ -1,36 +1,28 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import Button from "@/components/ui/Button";
 import { formatDate } from "@/utils/tools";
-import { getAllDecrees } from "@/utils/api/global.api";
+
+// Todos los documentos llegan desde el servidor (ver getDocuments en
+// global.api.js); acá solo se filtra y se muestran de a PAGE_SIZE.
+const PAGE_SIZE = 24;
 
 export default function DocumentsGrid({
-  initialItems,
-  initialPage,
-  pageCount,
+  initialItems = [],
   showYearFilter = true,
   emptyText = "No hay documentos para mostrar",
 }) {
-  const [items, setItems] = useState(initialItems);
-  const [page, setPage] = useState(initialPage);
-  const [loading, setLoading] = useState(false);
+  const items = initialItems;
   const [selectedYear, setSelectedYear] = useState(null);
   const [search, setSearch] = useState("");
+  const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
 
-  const hasMore = page < pageCount;
-
-  // 🔽 LOAD MORE
-  const loadMore = async () => {
-    if (loading || !hasMore) return;
-    setLoading(true);
-    const nextPage = page + 1;
-    const res = await getAllDecrees(nextPage, 12);
-    setItems((prev) => [...prev, ...res.data]);
-    setPage(nextPage);
-    setLoading(false);
-  };
+  // Al cambiar el filtro se vuelve a mostrar desde el principio.
+  useEffect(() => {
+    setVisibleCount(PAGE_SIZE);
+  }, [selectedYear, search]);
 
   const years = useMemo(() => {
     const uniqueYears = new Set(
@@ -58,8 +50,8 @@ export default function DocumentsGrid({
     return result;
   }, [items, selectedYear, search]);
 
-  // Ocultar "Cargar más" si hay búsqueda o filtro activo
-  const showLoadMore = hasMore && !selectedYear && !search.trim();
+  const visibleItems = filteredItems.slice(0, visibleCount);
+  const showLoadMore = filteredItems.length > visibleCount;
 
   return (
     <>
@@ -112,9 +104,9 @@ export default function DocumentsGrid({
       ) : (
         <>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-            {filteredItems.map((item, index) => (
+            {visibleItems.map((item, index) => (
               <div
-                key={index}
+                key={item.documentId ?? item.id ?? index}
                 className="relative flex flex-col p-[1.5em] items-start gap-4 h-full bg-white rounded-md shadow-sm shadow-blue w-full"
               >
                 <p className="italic text-xs md:text-sm">
@@ -138,18 +130,16 @@ export default function DocumentsGrid({
             ))}
           </div>
 
-          {/* LOAD MORE
           {showLoadMore && (
             <div className="flex justify-center mt-10">
               <Button
                 className="w-full max-w-sm border border-blue rounded-md px-5 py-2 bg-blue hover:text-blue hover:bg-transparent transition-colors"
-                onClick={loadMore}
-                disabled={loading}
+                onClick={() => setVisibleCount((count) => count + PAGE_SIZE)}
               >
-                {loading ? "Cargando..." : "Cargar más"}
+                Ver más ({filteredItems.length - visibleCount} restantes)
               </Button>
             </div>
-          )} */}
+          )}
         </>
       )}
     </>

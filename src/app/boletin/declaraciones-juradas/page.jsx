@@ -5,7 +5,7 @@ import { getAllDDJJ } from "@/utils/api/global.api";
 import DocumentsGrid from "../_components/DocumentsGrid";
 
 const page = async () => {
-  const ddjj = await getAllDDJJ();
+  const ddjj = await getAllDDJJ({ all: true });
 
   return (
     <main className="flex flex-col items-center w-full h-full overflow-hidden bg-white text-black white-container -mt-10">
@@ -34,8 +34,6 @@ const page = async () => {
       <section className="relative w-[95vw] md:w-[90vw] max-w-full md:max-w-[1560px] my-[3.5rem] md:my-[7.5rem] mx-auto">
         <DocumentsGrid
           initialItems={ddjj.data}
-          initialPage={1}
-          // pageCount={ddjj.meta.pagination.pageCount}
           emptyText="No hay declaraciones juradas para este período"
         />
       </section>
