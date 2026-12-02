@@ -9,12 +9,10 @@ const GridBento = ({ itemsList }) => {
           className="relative bg-white rounded-md md:col-span-2 md:row-span-3 lg:h-[300px] p-6 flex flex-col justify-between shadow-sm shadow-blue group overflow-hidden"
         >
           <svg
-            id="visual"
             viewBox="0 0 200 200"
             width="200"
             height="200"
             xmlns="http://www.w3.org/2000/svg"
-            xlinkHref="http://www.w3.org/1999/xlink"
             version="1.1"
             className="absolute w-full h-full top-0 -right-10 opacity-30"
           >
@@ -37,9 +35,9 @@ const GridBento = ({ itemsList }) => {
                 <path d="M647-440H160v-80h487L423-744l57-56 320 320-320 320-57-56 224-224Z" />
               </svg>
             </div>
-            <h1 className="text-2xl font-bold text-blue z-10">
+            <h3 className="text-2xl font-bold text-blue z-10">
               {itemsList[0].title}
-            </h1>
+            </h3>
           </div>
           <div className="mt-4">
             <div className="fill-blue">{itemsList[0].icon}</div>
@@ -51,12 +49,10 @@ const GridBento = ({ itemsList }) => {
           className="relative bg-white rounded-md md:row-span-3 md:col-start-3 p-6 flex flex-col justify-between shadow-sm shadow-blue group overflow-hidden"
         >
           <svg
-            id="visual"
             viewBox="0 0 200 200"
             width="200"
             height="200"
             xmlns="http://www.w3.org/2000/svg"
-            xlinkHref="http://www.w3.org/1999/xlink"
             version="1.1"
             className="absolute w-full h-full top-0 -right-10 opacity-30"
           >
@@ -79,9 +75,9 @@ const GridBento = ({ itemsList }) => {
                 <path d="M647-440H160v-80h487L423-744l57-56 320 320-320 320-57-56 224-224Z" />
               </svg>
             </div>
-            <h1 className="text-2xl font-bold text-blue z-10">
+            <h3 className="text-2xl font-bold text-blue z-10">
               {itemsList[1].title}
-            </h1>
+            </h3>
           </div>
           <div className="mt-4">
             <div className="fill-blue">{itemsList[1].icon}</div>
@@ -94,12 +90,10 @@ const GridBento = ({ itemsList }) => {
           className="relative bg-white rounded-md md:row-span-2 md:row-start-4 p-6 flex flex-col justify-between shadow-sm shadow-blue group overflow-hidden"
         >
           <svg
-            id="visual"
             viewBox="0 0 200 200"
             width="200"
             height="200"
             xmlns="http://www.w3.org/2000/svg"
-            xlinkHref="http://www.w3.org/1999/xlink"
             version="1.1"
             className="absolute w-full h-full top-0 -right-10 opacity-30"
           >
@@ -122,9 +116,9 @@ const GridBento = ({ itemsList }) => {
                 <path d="M647-440H160v-80h487L423-744l57-56 320 320-320 320-57-56 224-224Z" />
               </svg>
             </div>
-            <h1 className="text-2xl font-bold text-blue z-10">
+            <h3 className="text-2xl font-bold text-blue z-10">
               {itemsList[2].title}
-            </h1>
+            </h3>
           </div>
           <div className="mt-4">
             <div className="fill-blue">{itemsList[2].icon}</div>
@@ -136,12 +130,10 @@ const GridBento = ({ itemsList }) => {
           className="relative overflow-hidden bg-white rounded-md md:col-span-2 md:row-span-3 row-start-4 p-6 flex flex-col justify-between shadow-sm shadow-blue group"
         >
           <svg
-            id="visual"
             viewBox="0 0 200 200"
             width="200"
             height="200"
             xmlns="http://www.w3.org/2000/svg"
-            xlinkHref="http://www.w3.org/1999/xlink"
             version="1.1"
             className="absolute w-full h-full top-0 -right-10 opacity-30"
           >
@@ -164,9 +156,9 @@ const GridBento = ({ itemsList }) => {
                 <path d="M647-440H160v-80h487L423-744l57-56 320 320-320 320-57-56 224-224Z" />
               </svg>
             </div>
-            <h1 className="text-2xl font-bold text-blue z-10">
+            <h3 className="text-2xl font-bold text-blue z-10">
               {itemsList[5].title}
-            </h1>
+            </h3>
           </div>
           <div className="mt-4">
             <div className="fill-blue">{itemsList[5].icon}</div>
@@ -179,12 +171,10 @@ const GridBento = ({ itemsList }) => {
           className="relative overflow-hidden bg-white rounded-md p-6 flex flex-col justify-between shadow-sm shadow-blue group"
         >
           <svg
-            id="visual"
             viewBox="0 0 200 200"
             width="200"
             height="200"
             xmlns="http://www.w3.org/2000/svg"
-            xlinkHref="http://www.w3.org/1999/xlink"
             version="1.1"
             className="absolute w-full h-full top-0 -right-10 opacity-30"
           >
@@ -207,9 +197,9 @@ const GridBento = ({ itemsList }) => {
                 <path d="M647-440H160v-80h487L423-744l57-56 320 320-320 320-57-56 224-224Z" />
               </svg>
             </div>
-            <h1 className="text-2xl font-bold text-blue z-10">
+            <h3 className="text-2xl font-bold text-blue z-10">
               {itemsList[4].title}
-            </h1>
+            </h3>
           </div>
           <div className="mt-4">
             <div className="fill-blue">{itemsList[4].icon}</div>
@@ -221,12 +211,10 @@ const GridBento = ({ itemsList }) => {
           className="relative overflow-hidden bg-white rounded-md md:col-span-full p-6 flex flex-col justify-between shadow-sm shadow-blue group w-full"
         >
           <svg
-            id="visual"
             viewBox="0 0 200 200"
             width="200"
             height="200"
             xmlns="http://www.w3.org/2000/svg"
-            xlinkHref="http://www.w3.org/1999/xlink"
             version="1.1"
             className="block sm:hidden absolute w-full h-full top-0 -right-10 opacity-30"
           >
@@ -249,9 +237,9 @@ const GridBento = ({ itemsList }) => {
                 <path d="M647-440H160v-80h487L423-744l57-56 320 320-320 320-57-56 224-224Z" />
               </svg>
             </div>
-            <h1 className="text-2xl font-bold text-blue z-10">
+            <h3 className="text-2xl font-bold text-blue z-10">
               {itemsList[3].title}
-            </h1>
+            </h3>
           </div>
 
           <div className="mt-4 z-10">

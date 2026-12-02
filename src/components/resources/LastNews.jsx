@@ -19,7 +19,7 @@ const LastNews = async ({ currentSlug }) => {
           className="flex flex-row md:flex-col max-w-xl items-center md:items-start justify-between w-full md:w-[22%] mb-4 md:mb-0 h-full"
         >
           <h2 className="text-[2.5rem] md:text-[4.5rem] leading-[.93] tracking-[-1.5px] w-full">
-            Descrubrí más
+            Descubrí más
           </h2>
           <div className="flex items-center md:mt-[1.5em]">
             <svg

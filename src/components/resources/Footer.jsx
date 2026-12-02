@@ -30,19 +30,17 @@ const Footer = ({ dark = false }) => {
               className="size-7 sm:size-8"
             />
 
-            <h1 className="hidden sm:inline-block font-bold text-[1.2rem] leading-[1] ml-2">
+            <span className="hidden sm:inline-block font-bold text-[1.2rem] leading-[1] ml-2">
               Municipalidad <br />
               de Alberti
-            </h1>
+            </span>
           </Link>
-          <Link href={"/contacto"} className="cursor-pointer">
-            <Button
-              children="Contactanos"
-              className={
-                "text-base sm:text-lg md:text-[1.5rem] leading-[1.3] px-3 py-2 md:px-5 md:py-3 rounded-md bg-blue cursor-pointer z-0"
-              }
-            />
-          </Link>
+          <Button
+            href="/contacto"
+            className="text-base sm:text-lg md:text-[1.5rem] leading-[1.3] px-3 py-2 md:px-5 md:py-3 rounded-md bg-blue z-0"
+          >
+            Contactanos
+          </Button>
         </div>
         <div
           className={`w-full h-[1px] my-[1em] sm:my-[1.5em] ${

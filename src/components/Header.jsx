@@ -10,7 +10,7 @@ import { gsap } from "gsap";
 import { useGSAP } from "@gsap/react";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 
-import { categories, socials } from "@/utils/constants/constants";
+import { categories } from "@/utils/constants/constants";
 import Button from "./ui/Button";
 import { useRedes } from "@/providers/redes-provider";
 
@@ -93,7 +93,7 @@ const Header = () => {
           ease: "power2.out",
         })
         .fromTo(
-          "#menu-item",
+          ".menu-item",
           { opacity: 0, y: 20 },
           {
             opacity: 1,
@@ -122,7 +122,7 @@ const Header = () => {
           "<",
         );
     } else {
-      tl.to(["#menu-item", "#categories", "#socials", "#contact-button"], {
+      tl.to([".menu-item", "#categories", "#socials", "#contact-button"], {
         opacity: 0,
         y: 20,
         stagger: 0.05,
@@ -239,14 +239,14 @@ const Header = () => {
             height={32}
           />
 
-          <h1
+          <span
             id="text-icon"
-            className="text-white font-bold text-[1rem] sm:text-[1.1rem] leading-[1] ml-2 transition-colors duration-300"
+            className="block text-white font-bold text-[1rem] sm:text-[1.1rem] leading-[1] ml-2 transition-colors duration-300"
             style={{ willChange: "auto" }}
           >
             Municipalidad <br />
             de Alberti
-          </h1>
+          </span>
         </Link>
         <button
           type="button"
@@ -274,15 +274,13 @@ const Header = () => {
           />
         </button>
 
-        <Link
+        <Button
           href="/contacto"
-          className="hidden md:flex items-center justify-end"
           onClick={() => setIsOpen(false)}
+          className="hidden md:inline-flex px-6 py-3 bg-blue rounded-md text-white text-base sm:text-lg md:text-[1rem] leading-[1.3]"
         >
-          <Button className="px-6 py-3 bg-blue rounded-md text-white text-base sm:text-lg md:text-[1rem] leading-[1.3]">
-            Contacto
-          </Button>
-        </Link>
+          Contacto
+        </Button>
       </nav>
       <div
         id="menu-wrapper"
@@ -291,10 +289,9 @@ const Header = () => {
         <div className="overscroll-contain flex flex-col md:flex-row items-center justify-between overflow-hidden w-full mt-[4em]">
           {NavList.map((item, index) => (
             <Link
-              id="menu-item"
               key={index}
               href={item.href}
-              className="hidden md:inline-block w-[24%] max-w-full group"
+              className="menu-item hidden md:inline-block w-[24%] max-w-full group"
               onClick={() => setIsOpen(false)}
             >
               <div className="flex items-center overflow-hidden">
@@ -326,10 +323,9 @@ const Header = () => {
           ))}
           {NavList.map((item, index) => (
             <Link
-              id="menu-item"
               key={index}
               href={item.href}
-              className="inline-block md:hidden group w-full mb-1.5"
+              className="menu-item inline-block md:hidden group w-full mb-1.5"
               onClick={() => setIsOpen(false)}
             >
               <div className="flex items-center overflow-hidden">
@@ -344,9 +340,9 @@ const Header = () => {
                     <path d="M647-440H160v-80h487L423-744l57-56 320 320-320 320-57-56 224-224Z" />
                   </svg>
                 </div>
-                <h1 className="flex items-center overflow-hidden text-[calc(1rem+3vw)] leading-[1.3] font-bold">
+                <span className="flex items-center overflow-hidden text-[calc(1rem+3vw)] leading-[1.3] font-bold">
                   {item.name}
-                </h1>
+                </span>
               </div>
             </Link>
           ))}
@@ -372,7 +368,7 @@ const Header = () => {
                     >
                       {item.title}
                     </Link>
-                    {index !== socials.length && (
+                    {index !== categories.length - 1 && (
                       <span className="text-blue font-bold">&nbsp;/ </span>
                     )}
                   </div>
@@ -381,7 +377,7 @@ const Header = () => {
             </address>
           </div>
           <div
-            id="categories"
+            id="socials"
             className="flex flex-col md:items-end justify-end w-full overflow-hidden"
           >
             <p className="text-[1rem] leading-[1.4] font-normal">
@@ -488,16 +484,14 @@ const Header = () => {
               </div>
             </address>
           </div>
-          <Link
+          <Button
             id="contact-button"
             href="/contacto"
-            className="flex md:hidden items-center justify-start mt-4 w-full"
             onClick={() => setIsOpen(false)}
+            className="flex md:hidden mt-4 w-full bg-blue text-white border border-blue rounded-md py-2 px-5"
           >
-            <Button className="bg-blue text-white border border-blue rounded-md py-2 px-5 w-full">
-              Contacto
-            </Button>
-          </Link>
+            Contacto
+          </Button>
         </div>
       </div>
     </header>

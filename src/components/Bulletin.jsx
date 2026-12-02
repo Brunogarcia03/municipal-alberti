@@ -2,7 +2,6 @@ import GridBento from "./resources/GridBento";
 import Link from "next/link";
 
 import NetPagosLogo from "@/assets/svgs/netpagos.svg";
-import clickMacroIcon from "@/assets/images/click-macro.png";
 import btnpagomacro from "@/assets/images/macrobtnbg.png";
 
 import Words from "./ui/anim/Words";
@@ -129,14 +128,13 @@ const Bulletin = () => {
       >
         <div className="px-4 md:px-8 text-center">
           <Words>
-            <h1 className="leading-[1.1] text-[1.3em] md:text-[1.9em] lg:text-[2.7em] text-blue font-bold italic z-0 split-text">
+            <h2 className="leading-[1.1] text-[1.3em] md:text-[1.9em] lg:text-[2.7em] text-blue font-bold italic z-0 split-text">
               Boletín Oficial Municipal
-            </h1>
+            </h2>
           </Words>
           <Lines delay={0.5} yPercent={300}>
             <p
               className="leading-[1.1] text-base md:text-lg lg:text-xl text-black w-full max-w-none md:max-w-3xl mx-auto mt-4 split-text"
-              aria-hidden="true"
             >
               Aquí podés acceder de forma rápida a todas las publicaciones
               oficiales de la Municipalidad de Alberti. Para que siempre estés
@@ -162,12 +160,10 @@ const Bulletin = () => {
             className="relative bg-white rounded-md md:col-span-1 lg:h-[300px] p-6 flex flex-col justify-between shadow-sm shadow-blue group overflow-hidden"
           >
             <svg
-              id="visual"
               viewBox="0 0 200 200"
               width="200"
               height="200"
               xmlns="http://www.w3.org/2000/svg"
-              xlinkHref="http://www.w3.org/1999/xlink"
               aria-hidden="true"
               focusable="false"
               version="1.1"
@@ -195,9 +191,9 @@ const Bulletin = () => {
                   <path d="M647-440H160v-80h487L423-744l57-56 320 320-320 320-57-56 224-224Z" />
                 </svg>
               </div>
-              <h1 className="text-2xl font-bold text-blue z-10">
+              <h3 className="text-2xl font-bold text-blue z-10">
                 Estación meteorológica
-              </h1>
+              </h3>
             </div>
             <div className="mt-4">
               <div className="fill-blue">
@@ -224,14 +220,12 @@ const Bulletin = () => {
             className="relative bg-white rounded-md md:col-span-2 lg:h-[300px] p-6 flex flex-col justify-between shadow-sm shadow-blue group overflow-hidden"
           >
             <svg
-              id="visual"
               viewBox="0 0 200 200"
               width="200"
               height="200"
               aria-hidden="true"
               focusable="false"
               xmlns="http://www.w3.org/2000/svg"
-              xlinkHref="http://www.w3.org/1999/xlink"
               version="1.1"
               className="absolute w-full h-full top-0 -right-10 opacity-30"
             >
@@ -256,9 +250,9 @@ const Bulletin = () => {
                   <path d="M647-440H160v-80h487L423-744l57-56 320 320-320 320-57-56 224-224Z" />
                 </svg>
               </div>
-              <h1 className="text-2xl font-bold text-blue z-10">
+              <h3 className="text-2xl font-bold text-blue z-10">
                 Soberanía Energética
-              </h1>
+              </h3>
             </div>
             <div className="mt-4">
               <div className="fill-blue">
@@ -301,7 +295,7 @@ const Bulletin = () => {
                 <path d="M647-440H160v-80h487L423-744l57-56 320 320-320 320-57-56 224-224Z" />
               </svg>
             </div>
-            <h1 className="text-2xl font-bold text-blue z-10">Rentas</h1>
+            <h3 className="text-2xl font-bold text-blue z-10">Rentas</h3>
           </Link>
           <p className="text-black font-bold mb-3">
             Puede abonar sus impuestos municipales de forma rápida y <br />
@@ -368,7 +362,7 @@ const Bulletin = () => {
                   {/* <span className="text-nowrap text-sm">Pagar con</span> */}
                   <Image
                     src={btnpagomacro.src}
-                    alt="Logo Net Pagos"
+                    alt="Pagar con Macro Click de Pago"
                     width={84}
                     height={30}
                     className="w-full object-cover"

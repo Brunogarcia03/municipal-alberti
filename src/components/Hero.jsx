@@ -159,6 +159,10 @@ const Hero = ({ imagesHero: rawImages = [] }) => {
         id="hero-container"
         className="relative w-screen h-svh overflow-hidden"
       >
+        {/* Título principal de la home (único h1 de la página). */}
+        <h1 className="sr-only">
+          Municipalidad de Alberti: noticias, trámites y boletín oficial
+        </h1>
         <div className="div-image relative w-full h-full will-change-transform">
           {imagesHero.map((item, index) =>
             index === 0 || restReady ? (
