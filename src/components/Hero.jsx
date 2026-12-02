@@ -13,6 +13,9 @@ const Hero = ({ imagesHero: rawImages = [] }) => {
   const imagesHero = rawImages.filter((item) => item?.imagen?.url);
 
   const [isOpen, setIsOpen] = useState(false);
+  // El <video> no existe en el DOM hasta el primer click: así no se descarga
+  // nada del archivo si el usuario nunca lo abre.
+  const [videoMounted, setVideoMounted] = useState(false);
   const videoRef = useRef(null);
   const Lenis = useLenis();
 
@@ -32,7 +35,7 @@ const Hero = ({ imagesHero: rawImages = [] }) => {
     if (Lenis)
       if (isOpen) Lenis.stop();
       else Lenis.start();
-  }, [isOpen]);
+  }, [isOpen, Lenis]);
 
   useEffect(() => {
     const video = videoRef.current;
@@ -167,11 +170,7 @@ const Hero = ({ imagesHero: rawImages = [] }) => {
               fill
               priority={index === 0}
               onLoad={index === 0 ? () => setRestReady(true) : undefined}
-              sizes="
-    (max-width: 640px) 100vw,
-    (max-width: 1024px) 100vw,
-    1400px
-  "
+              sizes="100vw"
               className={twMerge(
                 "absolute top-0 left-0 object-cover",
                 index !== 0 && "opacity-0",
@@ -188,7 +187,10 @@ const Hero = ({ imagesHero: rawImages = [] }) => {
 
         <div
           className="absolute -translate-y-1/2 top-1/2 -translate-x-1/2 left-1/2 z-30"
-          onClick={() => setIsOpen(true)}
+          onClick={() => {
+            setVideoMounted(true);
+            setIsOpen(true);
+          }}
         >
           <button
             id="button-hero"
@@ -249,19 +251,21 @@ const Hero = ({ imagesHero: rawImages = [] }) => {
             </svg>
           </button>
         </div>
-        <video
-          ref={videoRef}
-          src="/media/hero-alberti.mp4"
-          className="w-full h-screen object-cover"
-          preload="metadata"
-          controls
-          playsInline
-          aria-hidden="true"
-          onEnded={(e) => {
-            e.stopPropagation();
-            setIsOpen(false);
-          }}
-        />
+        {videoMounted && (
+          <video
+            ref={videoRef}
+            src="/media/hero-alberti.mp4"
+            className="w-full h-screen object-cover"
+            preload="auto"
+            controls
+            playsInline
+            aria-label="Video institucional de la Municipalidad de Alberti"
+            onEnded={(e) => {
+              e.stopPropagation();
+              setIsOpen(false);
+            }}
+          />
+        )}
       </div>
     </>
   );
