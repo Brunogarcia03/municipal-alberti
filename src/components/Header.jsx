@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useRef, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 import { useLenis } from "lenis/dist/lenis-react";
 import Image from "next/image";
@@ -9,7 +9,6 @@ import Link from "next/link";
 import { gsap } from "gsap";
 import { useGSAP } from "@gsap/react";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { useWindowScroll } from "@reactuses/core";
 
 import { categories, socials } from "@/utils/constants/constants";
 import Button from "./ui/Button";
@@ -47,11 +46,8 @@ const NavList = [
 
 const Header = () => {
   const [isOpen, setIsOpen] = useState(null);
-  const [lastScrollY, setLastScrollY] = useState(0);
 
   const lenis = useLenis();
-
-  const { y: scrollY } = useWindowScroll();
 
   const redes = useRedes();
   const pathname = usePathname();
@@ -177,29 +173,49 @@ const Header = () => {
     { dependencies: [pathname], revertOnUpdate: true },
   );
 
-  useGSAP(() => {
-    if (scrollY < 88) {
-      gsap.to("header", {
-        y: 0,
-        opacity: 1,
-        duration: 0.5,
-      });
-    } else if (scrollY > lastScrollY + 10) {
-      gsap.to("header", {
-        y: -100,
-        opacity: 0,
-        duration: 0.5,
-      });
-    } else if (scrollY < lastScrollY) {
-      gsap.to("header", {
-        y: 0,
-        opacity: 1,
-        duration: 0.5,
-      });
-    }
+  // Ocultar el header al bajar y mostrarlo al subir.
+  // Sin estado de React: antes cada evento de scroll re-renderizaba todo el
+  // Header dos veces y creaba un tween nuevo que se apilaba con los anteriores.
+  useEffect(() => {
+    const header = document.querySelector("#main-header");
+    if (!header) return;
 
-    setLastScrollY(scrollY);
-  }, [scrollY]);
+    let lastY = window.scrollY;
+    let visible = true;
+    let ticking = false;
+
+    const setVisible = (next) => {
+      if (next === visible) return;
+      visible = next;
+      gsap.to(header, {
+        y: next ? 0 : -100,
+        opacity: next ? 1 : 0,
+        duration: 0.5,
+        overwrite: true,
+      });
+    };
+
+    const update = () => {
+      ticking = false;
+      const y = window.scrollY;
+
+      if (y < 88) setVisible(true);
+      else if (y > lastY + 10) setVisible(false);
+      else if (y < lastY) setVisible(true);
+
+      lastY = y;
+    };
+
+    // Como mucho una actualización por frame.
+    const onScroll = () => {
+      if (ticking) return;
+      ticking = true;
+      requestAnimationFrame(update);
+    };
+
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
 
   return (
     <header
