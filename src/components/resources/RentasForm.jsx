@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import Button from "../ui/Button";
 import NavRentas from "../ui/NavRentas";
 
@@ -51,7 +52,62 @@ const navContact = [
   },
 ];
 
+const inputClass =
+  "border-[1.5px] border-gray rounded-md w-full min-h-[80px] text-black mb-[16px] px-[16px] md:px-[40px] text-base md:text-[20px] bg-transparent relative transition-colors duration-300 hover:border-black";
+
+const statusText = {
+  success: "¡Listo! Recibimos tu solicitud. Nos comunicaremos a la brevedad.",
+  error:
+    "No pudimos enviar la solicitud. Intentá de nuevo o escribinos a rentas@alberti.gob.ar.",
+};
+
 const RentasForm = () => {
+  // idle | loading | success | error
+  const [status, setStatus] = useState("idle");
+
+  // Antes el <form> no tenía onSubmit: el navegador hacía un GET a
+  // /rentas?email=...&name=...&subject=<DNI>, nadie recibía la solicitud
+  // y los datos personales quedaban en la URL (historial, logs, analytics).
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    if (status === "loading") return;
+
+    const form = e.currentTarget;
+    const data = new FormData(form);
+    const email = String(data.get("email") ?? "").trim();
+    const name = String(data.get("name") ?? "").trim();
+    const dni = String(data.get("dni") ?? "").trim();
+    const website = String(data.get("website") ?? "");
+
+    setStatus("loading");
+
+    try {
+      const res = await fetch("/api/send", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          email,
+          name,
+          website,
+          subject: "Adhesión a Débito Automático",
+          content: `Solicitud de adhesión a Débito Automático.
+
+Nombre y apellido: ${name}
+DNI: ${dni}
+Correo electrónico: ${email}`,
+        }),
+      });
+
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+
+      form.reset();
+      setStatus("success");
+    } catch (error) {
+      console.error("Error enviando adhesión a débito automático:", error);
+      setStatus("error");
+    }
+  };
+
   return (
     <section className="max-w-[97vw] w-full mx-auto rounded-3xl bg-white text-black">
       <div className="max-w-6xl mx-auto w-full py-[3.5rem] md:py-[7.5rem] white-container">
@@ -63,7 +119,18 @@ const RentasForm = () => {
       </div>
       <div className="relative max-w-7xl mx-auto w-full py-[3.5rem] md:py-[7.5rem] white-container">
         <div className="px-[1.5rem] md:px-[3rem] max-w-7xl mx-auto w-full">
-          <form className="flex flex-col items-start justify-between">
+          <form
+            className="flex flex-col items-start justify-between"
+            onSubmit={handleSubmit}
+          >
+            {/* Campo trampa anti-bots: oculto para personas y lectores de pantalla. */}
+            <div
+              aria-hidden="true"
+              style={{ position: "absolute", left: "-10000px", width: 1, height: 1, overflow: "hidden" }}
+            >
+              <label htmlFor="rentas-website">No completar este campo</label>
+              <input id="rentas-website" type="text" name="website" tabIndex={-1} autoComplete="off" defaultValue="" />
+            </div>
             <h2 className="font-bold text-[1.3em] md:text-[2.25rem] leading-[1.1] tracking-[-.5px]">
               Adherite a Debito Automático y olvidate de las fechas de pago.
               Nuestro formulario está las 24 horas disponible.
@@ -77,24 +144,46 @@ const RentasForm = () => {
               </div>
 
               <div className="w-full md:w-[45%]">
+                <label htmlFor="rentas-email" className="sr-only">
+                  Correo electrónico
+                </label>
                 <input
-                  className="border-[1.5px] border-gray rounded-md w-full min-h-[80px] text-black mb-[16px] px-[16px] md:px-[40px] text-base md:text-[20px] bg-transparent relative transition-colors duration-300 hover:border-black"
+                  id="rentas-email"
+                  className={inputClass}
                   name="email"
-                  type="text"
+                  type="email"
+                  autoComplete="email"
+                  maxLength={254}
                   required
                   placeholder="Correo Electrónico"
                 />
+                <label htmlFor="rentas-name" className="sr-only">
+                  Nombre y apellido
+                </label>
                 <input
-                  className="border-[1.5px] border-gray rounded-md w-full min-h-[80px] text-black mb-[16px] px-[16px] md:px-[40px] text-base md:text-[20px] bg-transparent relative transition-colors duration-300 hover:border-black"
+                  id="rentas-name"
+                  className={inputClass}
                   name="name"
                   type="text"
+                  autoComplete="name"
+                  maxLength={120}
                   required
                   placeholder="Nombre y Apellido"
                 />
+                <label htmlFor="rentas-dni" className="sr-only">
+                  Documento de identidad (solo números)
+                </label>
+                {/* type="text" + inputMode: type="number" acepta "e", "-", flechas
+                    y scroll del mouse que cambian el valor sin querer. */}
                 <input
-                  className="border-[1.5px] border-gray rounded-md w-full min-h-[80px] text-black mb-[16px] px-[16px] md:px-[40px] text-base md:text-[20px] bg-transparent relative transition-colors duration-300 hover:border-black"
-                  name="subject"
-                  type="number"
+                  id="rentas-dni"
+                  className={inputClass}
+                  name="dni"
+                  type="text"
+                  inputMode="numeric"
+                  pattern="[0-9]{7,8}"
+                  title="Ingresá tu DNI sin puntos (7 u 8 números)"
+                  maxLength={8}
                   required
                   placeholder="Documento de Identidad"
                 />
@@ -111,9 +200,19 @@ const RentasForm = () => {
                 <Button
                   className="flex items-center justify-center w-full py-4 md:py-6 px-10 bg-blue text-white rounded-md text-[1em] md:text-[1.7em] italic"
                   type="submit"
+                  disabled={status === "loading"}
                 >
-                  Enviar mensaje
+                  {status === "loading" ? "Enviando..." : "Enviar solicitud"}
                 </Button>
+                <p
+                  role="status"
+                  aria-live="polite"
+                  className={`mt-4 min-h-[1.5em] text-base md:text-lg ${
+                    status === "error" ? "text-red-700" : "text-green-700"
+                  }`}
+                >
+                  {statusText[status] ?? ""}
+                </p>
               </div>
             </div>
           </form>
