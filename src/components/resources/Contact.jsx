@@ -16,27 +16,32 @@ const Contact = () => {
   const [time, setTime] = useState("");
 
   const handleSubmit = async (e) => {
-    setLoading(true);
     e.preventDefault();
+    if (loading) return;
+    setLoading(true);
 
-    const res = await fetch(
-      `${process.env.NEXT_PUBLIC_FRONTEND_URL}/api/send`,
-      {
+    // URL relativa: la absoluta (NEXT_PUBLIC_FRONTEND_URL) fallaba por CORS
+    // si el visitante entraba por otro dominio (www, preview de Vercel...).
+    // try/finally: si la red fallaba, el botón quedaba en "cargando" para siempre.
+    try {
+      const res = await fetch("/api/send", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
         },
-        body: JSON.stringify(message),
-      },
-    );
+        body: JSON.stringify({
+          ...message,
+          website: e.currentTarget.elements.website?.value ?? "",
+        }),
+      });
 
-    if (res.ok) {
-      setSend(true);
-    } else {
+      setSend(res.ok);
+    } catch (error) {
+      console.error("Error enviando contacto:", error);
       setSend(false);
+    } finally {
+      setLoading(false);
     }
-
-    setLoading(false);
   };
 
   useEffect(() => {
@@ -126,6 +131,14 @@ const Contact = () => {
             className="flex flex-col items-start justify-between"
             onSubmit={handleSubmit}
           >
+            {/* Campo trampa anti-bots: oculto para personas y lectores de pantalla. */}
+            <div
+              aria-hidden="true"
+              style={{ position: "absolute", left: "-10000px", width: 1, height: 1, overflow: "hidden" }}
+            >
+              <label htmlFor="contact-website">No completar este campo</label>
+              <input id="contact-website" type="text" name="website" tabIndex={-1} autoComplete="off" defaultValue="" />
+            </div>
             <h2 className="font-bold text-[1.3em] md:text-[2.25rem] leading-[1.1] tracking-[-.5px]">
               Nuestro formulario está las 24 horas disponible. Las ideas y
               consultas no tienen horario. Escribinos cuando lo necesites:
@@ -142,7 +155,7 @@ const Contact = () => {
                 <input
                   className="border-[1.5px] border-gray rounded-md w-full min-h-[80px] text-black mb-[16px] px-[16px] md:px-[40px] text-base md:text-[20px] bg-transparent relative transition-colors duration-300 hover:border-black"
                   name="email"
-                  type="text"
+                  type="email"
                   required
                   placeholder="Correo Electrónico"
                   value={message.email}
