@@ -1,4 +1,3 @@
-import Link from "next/link";
 
 const CardTransparency = ({ title, item }) => {
   const isSingleFile = typeof item === "string";
@@ -33,26 +32,28 @@ const CardTransparency = ({ title, item }) => {
       </div>
 
       {isSingleFile ? (
-        <Link
+        <a
           href={item}
           target="_blank"
+          rel="noopener noreferrer"
           className="block rounded-md border border-black/10 px-4 py-2 text-sm hover:bg-blue hover:text-white transition z-10"
         >
           Ver documento
-        </Link>
+        </a>
       ) : (
         <ul className="grid grid-cols-1 sm:grid-cols-2 gap-3 z-10">
           {Object.entries(item)
             .filter(([_, url]) => url)
             .map(([key, url]) => (
               <li key={key}>
-                <Link
+                <a
                   href={url}
                   target="_blank"
+                  rel="noopener noreferrer"
                   className="block rounded-md border border-black/10 px-4 py-2 text-sm hover:bg-blue hover:text-white transition text-center"
                 >
                   {key.replace("_", " ")}
-                </Link>
+                </a>
               </li>
             ))}
         </ul>

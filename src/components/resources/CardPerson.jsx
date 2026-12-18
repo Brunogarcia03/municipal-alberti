@@ -5,7 +5,6 @@ import { useLenis } from "lenis/dist/lenis-react";
 
 import Image from "next/image";
 import { twMerge } from "tailwind-merge";
-import Link from "next/link";
 import { renderContent } from "@/utils/tools";
 
 const CardPerson = ({ official, meta, index }) => {
@@ -129,20 +128,20 @@ const CardPerson = ({ official, meta, index }) => {
                 </h4>
                 <div className="hidden md:flex items-end justify-start h-full gap-2.5">
                   {official.instagram && (
-                    <Link
+                    <a
                       href={official.instagram}
                       className="inline-flex items-center justify-center w-full uppercase border border-blue rounded-md px-5 py-2 bg-blue hover:text-blue hover:bg-transparent transition-colors duration-300"
                     >
                       Instagram
-                    </Link>
+                    </a>
                   )}
                   {official.email && (
-                    <Link
+                    <a
                       href={official.email}
                       className="inline-flex items-center justify-center w-full uppercase border border-blue rounded-md px-5 py-2 bg-blue hover:text-blue hover:bg-transparent transition-colors duration-300"
                     >
                       Facebook
-                    </Link>
+                    </a>
                   )}
                 </div>
               </div>
@@ -158,20 +157,20 @@ const CardPerson = ({ official, meta, index }) => {
               </picture>
               <div className="flex md:hidden items-end justify-start w-full gap-2.5">
                 {official.instagram && (
-                  <Link
+                  <a
                     href={official.instagram}
                     className="inline-flex items-center justify-center w-full uppercase border border-blue rounded-md px-1 py-2 bg-blue hover:text-blue hover:bg-transparent transition-colors duration-300"
                   >
                     Instagram
-                  </Link>
+                  </a>
                 )}
                 {official.email && (
-                  <Link
+                  <a
                     href={official.email}
                     className="inline-flex items-center justify-center w-full uppercase border border-blue rounded-md px-1 py-2 bg-blue hover:text-blue hover:bg-transparent transition-colors duration-300"
                   >
                     Facebook
-                  </Link>
+                  </a>
                 )}
               </div>
             </div>
@@ -184,13 +183,14 @@ const CardPerson = ({ official, meta, index }) => {
 
             <div className="mt-[1em] text-[1em] leading-[1.3] w-full">
               {official.declaracion_jurada && (
-                <Link
+                <a
                   href={official.declaracion_jurada.archivo.url}
                   target="_blank"
+                  rel="noopener noreferrer"
                   className="inline-flex items-center justify-center w-full uppercase border border-blue rounded-md px-5 py-2 bg-blue hover:text-blue hover:bg-transparent transition-colors duration-300"
                 >
                   Declaración Jurada
-                </Link>
+                </a>
               )}
             </div>
           </div>

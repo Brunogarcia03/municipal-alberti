@@ -66,3 +66,8 @@ export const getFullUrl = (path) => {
   }
   return `${base}${path}`;
 };
+
+// true si el href sale del sitio: absoluto (http, https o //) o mailto/tel.
+// Esos destinos se renderizan con <a> común, no con <Link>.
+export const isExternalHref = (href) =>
+  typeof href === "string" && /^([a-z][a-z\d+.-]*:|\/\/)/i.test(href.trim());
