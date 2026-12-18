@@ -15,6 +15,7 @@ const montserrat = Montserrat({
 });
 
 export const metadata = {
+  metadataBase: new URL("https://alberti.gov.ar"),
   title: "Municipalidad de Alberti | Sitio Oficial",
   description:
     "Sitio oficial de la Municipalidad de Alberti. Información, trámites, transparencia y noticias del gobierno local.",
@@ -29,7 +30,7 @@ export const metadata = {
     title: "Municipalidad de Alberti | Sitio Oficial",
     description:
       "Conocé las últimas noticias, trámites y programas de la Municipalidad de Alberti.",
-    url: "https://municipioalberti.gob.ar",
+    url: "https://alberti.gov.ar",
     siteName: "Municipalidad de Alberti",
     images: [
       {
