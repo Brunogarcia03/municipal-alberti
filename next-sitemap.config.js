@@ -1,5 +1,5 @@
 module.exports = {
-  siteUrl: "https://municipioalberti.gob.ar",
+  siteUrl: "https://alberti.gov.ar",
   generateRobotsTxt: true,
   sitemapSize: 5000,
 };

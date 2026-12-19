@@ -7,7 +7,15 @@ const withBundleAnalyzer = bundleAnalyzer({
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   images: {
-    remotePatterns: [{ protocol: "https", hostname: "res.cloudinary.com" }],
+    // Solo la cuenta de Cloudinary del municipio: con el hostname solo,
+    // cualquier cuenta de Cloudinary podía pasar por el optimizador.
+    remotePatterns: [
+      {
+        protocol: "https",
+        hostname: "res.cloudinary.com",
+        pathname: "/dshbxjhtw/**",
+      },
+    ],
   },
   experimental: {
     optimizeCss: true,

@@ -3,7 +3,7 @@ User-agent: *
 Allow: /
 
 # Host
-Host: https://municipioalberti.gob.ar
+Host: https://alberti.gov.ar
 
 # Sitemaps
-Sitemap: https://municipioalberti.gob.ar/sitemap.xml
+Sitemap: https://alberti.gov.ar/sitemap.xml

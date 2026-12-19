@@ -4,6 +4,7 @@ import { useRef, useEffect } from "react";
 import Link from "next/link";
 import { gsap } from "gsap";
 import { twMerge } from "tailwind-merge";
+import { isExternalHref } from "@/utils/tools";
 
 // Con `href` se renderiza como <Link> (antes se usaba <Link><Button/></Link>,
 // que es un <button> dentro de un <a>: HTML inválido y doble foco con teclado).
@@ -130,8 +131,12 @@ const Button = ({
   );
 
   if (href) {
+    // Las URLs externas (PDF de Strapi, Cloudinary, etc.) van como <a> común:
+    // el prefetch de <Link> no aporta nada fuera del sitio y no conviene
+    // aplicarlo a destinos que se cargan desde el CMS.
+    const LinkTag = isExternalHref(href) ? "a" : Link;
     return (
-      <Link
+      <LinkTag
         ref={buttonRef}
         href={href}
         target={target}
@@ -141,7 +146,7 @@ const Button = ({
         {...rest}
       >
         {content}
-      </Link>
+      </LinkTag>
     );
   }
 
